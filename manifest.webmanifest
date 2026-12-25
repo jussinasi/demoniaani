@@ -1,0 +1,10 @@
+{
+  "name": "Demoniääni",
+  "short_name": "Demoniääni",
+  "description": "Äänenmuunnin: saatanallinen riitasointu, demoni, puhelin, megafoni, robotti ja muut tehosteet.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0505",
+  "theme_color": "#0c0505",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
