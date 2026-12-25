@@ -4,118 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demoniääni</title>
-<meta name="claude:search" content="Demoniääni on selaimessa toimiva äänenmuunnin, joka tekee puheesta tai laulusta syvän, säröisen demoniäänen. Mikrofonia voi kuunnella livenä kuulokkeilla, nauhoittaa oton tai ladata äänitiedoston ja tallentaa tuloksen MP3- tai WAV-tiedostona. Tumma, verenpunainen ulkoasu, iso oskilloskooppi ja valmiit esiasetukset sekä neljä harmonia-ääntä riitasointuihin (tritonus), särö, rengasmodulaatio ja kaiku. Voice changer, demon voice, harmonizer, pitch shifter.">
+<meta name="claude:search" content="Demoniääni on yhden ruudun äänenmuunnin, joka näyttää laitteelta: oskilloskooppi, painikkeet ja kiertonupit. Esiasetus valitaan vetovalikosta, esimerkiksi saatanallinen riitasointu, auto-tune, puhelin, megafoni, robotti tai syvä ääni. Mikrofonia voi kuunnella livenä, nauhoittaa tai ladata äänitiedoston ja tallentaa tuloksen WAV- tai MP3-tiedostona. Voice changer, demon voice, autotune, harmonizer, vocal effects rack.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#0c0505">
 <style>
 :root{color-scheme:dark;--bg:#0c0505;--panel:#170909;--line:#3a1414;--ink:#f3e6e3;--dim:#b89892;--red:#c1121f;--ember:#ff6a1a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:0 auto;padding:16px}
-header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
-h1{font:400 clamp(40px,8vw,56px)/1.05 "Pirata One",serif;margin:0;color:var(--red)}
-header p{margin:0;color:var(--dim)}
-h2{font:400 30px/1.05 "Pirata One",serif;margin:28px 0 10px;color:var(--ink)}
-.stage{position:relative;height:clamp(220px,42vh,420px);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#3b0a0c 0%,#120505 65%,#080303 100%);border:1px solid var(--line)}
-canvas{width:100%;height:100%;display:block}
-#status{position:absolute;left:14px;bottom:10px;right:14px;font-size:14px;color:var(--dim)}
-#rec-dot{position:absolute;top:14px;right:14px;display:none;align-items:center;gap:8px;font-weight:600;color:#fff}
-#rec-dot::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:b 1s infinite}
-@keyframes b{50%{opacity:.3}}
-@media(prefers-reduced-motion:reduce){#rec-dot::before{animation:none}}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-button,.file{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
-button:hover,.file:hover{border-color:var(--red)}
-button:focus-visible,.file:focus-within,input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+.dev{max-width:1240px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative}
+h1{font:400 34px/1 "Pirata One",serif;margin:0 6px 0 0;color:var(--red)}
+.sel{display:flex;gap:4px;flex:1 1 260px}
+select,input[type=text]{font:600 16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+select{flex:1;cursor:pointer}
+button,.file,summary{font:600 14px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;user-select:none}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+button:hover,.file:hover,summary:hover{border-color:var(--red)}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 button.main{background:var(--red);border-color:var(--red);color:#fff}
 button.on{background:var(--ember);border-color:var(--ember);color:#1a0500}
 button:disabled{opacity:.4;cursor:default}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-label.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--dim)}
-label.chk input{width:20px;height:20px;accent-color:var(--red)}
-#presets button.sel{border-color:var(--ember);color:var(--ember)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px 24px}
-.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
-.ctl output{color:var(--ink);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:32px;accent-color:var(--red)}
-.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;color:var(--dim)}
-.tips b{color:var(--ink)}
-.tips p{margin:0}
-h3{font:600 14px Inter,sans-serif;color:var(--dim);margin:16px 0 0}
-#presets .row,#ctls .grid{margin-top:6px}
-.own{display:inline-flex}.own button:first-child{border-radius:10px 0 0 10px}.own button+button{border-radius:0 10px 10px 0;border-left:0;padding:0 12px;color:var(--dim)}
-input[type=text]{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:min(100%,240px)}
+.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
+details{position:relative}
+details[open] summary{border-color:var(--ember);color:var(--ember)}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:min(92vw,520px);max-height:70dvh;overflow:auto;background:#1c0b0b;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 12px 40px #000c;color:var(--dim)}
+.pop p{margin:0 0 10px}.pop b{color:var(--ink)}
+.pop .row{display:flex;flex-wrap:wrap;gap:8px}.pop input{flex:1 1 160px}
+.stage{position:relative;flex:1 1 120px;min-height:90px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#3b0a0c 0%,#120505 65%,#080303 100%);border:1px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#status{position:absolute;left:12px;bottom:8px;right:12px;font-size:13px;color:var(--dim)}
+#rec-dot{position:absolute;top:10px;right:12px;display:none;align-items:center;gap:8px;font-weight:600;color:#fff}
+#rec-dot::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:b 1s infinite}
+@keyframes b{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){#rec-dot::before{animation:none}}
+.tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+label.chk{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:var(--dim);font-size:14px;border:1px solid var(--line);border-radius:10px;padding:0 8px}
+label.chk input{width:18px;height:18px;accent-color:var(--red)}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;border-radius:10px 10px 0 0;border-bottom:0;color:var(--dim)}
+.tabs button[aria-selected=true]{background:#241010;color:var(--ink);border-color:var(--red)}
+.rack{display:flex;gap:8px;background:#241010;border:1px solid var(--line);border-radius:0 0 14px 14px;padding:8px}
+.panel{display:none;flex:1}
+.panel.act{display:block}
+.panel h2{display:none;font:600 13px Inter,sans-serif;color:var(--dim);margin:0 0 2px 4px}
+.kn{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:2px 4px}
+.knob{display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:10px;cursor:ns-resize;touch-action:none;user-select:none}
+.knob:focus-visible{outline-offset:-2px}
+.knob svg{width:54px;height:54px}
+.knob .trk{fill:none;stroke:#3d1717;stroke-width:5;stroke-linecap:round}
+.knob .val{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.knob .bd{fill:#2c1212;stroke:#4a1c1c}
+.knob .ptr{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.knob .kl{font-size:13px;color:var(--dim);white-space:nowrap}
+.knob output{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.knob.dirty .val{stroke:var(--ember)}
+@media(max-width:699px){
+ h1{font-size:28px;flex:1}.sel{order:3;flex-basis:100%}
+ .tr{grid-template-columns:repeat(4,minmax(0,1fr))}.tr>*{padding:0 4px}.tr .chk{grid-column:span 2}
+ .kn{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}.knob svg{width:46px;height:46px}.stage{min-height:70px}
+}
+@media(min-width:1000px){
+ .tabs{display:none}.rack{border-radius:14px}
+ .panel{display:block;border-left:1px solid var(--line);padding-left:8px}.panel:first-child{border:0;padding:0}
+ .panel h2{display:block}
+ #p0,#p1{flex:9}#p2{flex:6}#p3{flex:3}
+}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#0c0505">
 </head>
 <body>
-<main>
-<header><h1>Demoniääni</h1><p>Saatanallinen riitasointu puheeseen ja lauluun.</p></header>
-
-<div class="stage"><canvas id="scope"></canvas><div id="rec-dot">REC <span id="rec-time">0:00</span></div><div id="status">Valitse esiasetus ja paina Kuuntele livenä (kuulokkeet päähän) tai Nauhoita.</div></div>
-
-<div class="row">
-<button id="live" class="main">Kuuntele livenä</button>
-<button id="rec">Nauhoita</button>
-<label class="file">Lataa äänitiedosto<input id="file" type="file" accept="audio/*,video/*"></label>
-<button id="play" disabled>Toista otto</button>
-<button id="mp3" disabled>Tallenna MP3</button>
-<button id="wav" disabled hidden>Tallenna WAV</button>
-<label class="chk"><input id="mon" type="checkbox" checked> Kuulokkeet päässä (kuule itsesi livenä)</label>
+<div class="dev">
+<div class="top">
+ <h1>Demoniääni</h1>
+ <div class="sel">
+  <button id="prev" aria-label="Edellinen esiasetus">‹</button>
+  <select id="preset" aria-label="Esiasetus"></select>
+  <button id="next" aria-label="Seuraava esiasetus">›</button>
+ </div>
+ <details id="own"><summary>Omat</summary><div class="pop">
+  <p>Tallenna nykyiset nupit omaksi asetukseksi. Ne näkyvät valikossa ryhmässä Omat.</p>
+  <div class="row"><input type="text" id="pname" placeholder="Nimi" aria-label="Oman asetuksen nimi"><button id="psave">Tallenna</button><button id="pdel">Poista valittu</button></div>
+ </div></details>
+ <details id="tips"><summary>Vinkit</summary><div class="pop">
+  <p><b>Nupit:</b> vedä ylös tai alas, rullaa hiirellä tai käytä nuolinäppäimiä. Tuplaklikkaus palauttaa nupin oletukseen.</p>
+  <p><b>Lauluihin:</b> nauhoita otto puhtaana tai lataa valmis vokaali. Efekti lisätään vasta toistossa ja tallennuksessa, joten samaa ottoa voi kokeilla eri asetuksilla. Vie DAWiin WAV-tiedostona.</p>
+  <p><b>Kuulokkeet:</b> livekuuntelu kaiuttimesta kiertää mikrofoniin ja ulvoo. Langalliset ovat parhaat, Bluetooth lisää viivettä.</p>
+  <p><b>Riitasointu:</b> saatanallinen sävy syntyy, kun oma ääni soi yhtä aikaa tritonuksen (6 sävelaskelta) ja pienen sekunnin (1) päässä itsestään. Tritonusta kutsuttiin keskiajalla paholaisen intervalliksi.</p>
+  <p><b>Auto-tune:</b> valitse kappaleen sävellaji ja asteikko Viritys-nupeista. Nupin ollessa täysillä korjaus on välitön ja robottimainen (T-Pain-tyyli), pienemmillä arvoilla luonnollisempi.</p>
+  <p><b>Muut:</b> Puhelin ja Megafoni rajaavat äänen kapealle kaistalle ja säröttävät sitä. Robotti syntyy lyhyestä takaisinkytketystä viiveestä, Lo-fi bittimurskaimesta.</p>
+  <p><b>Puhelimessa:</b> avaa Chromessa ja valitse valikosta Lisää aloitusnäytölle.</p>
+ </div></details>
 </div>
 
-<h2>Esiasetukset</h2>
-<div id="presets"></div>
-<div class="row"><input type="text" id="pname" placeholder="Oman asetuksen nimi" aria-label="Oman asetuksen nimi"><button id="psave">Tallenna omaksi</button></div>
+<div class="stage"><canvas id="scope"></canvas><div id="rec-dot">REC <span id="rec-time">0:00</span></div><div id="status">Valitse esiasetus ja paina Live (kuulokkeet päähän) tai Nauhoita.</div></div>
 
-<h2>Säädöt</h2>
-<div id="ctls"></div>
-
-<h2>Vinkit</h2>
-<div class="tips">
-<p><b>Lauluihin:</b> nauhoita otto puhtaana (tai lataa valmis vokaali), kokeile esiasetuksia saman oton päällä ja tallenna vasta kun kuulostaa oikealta. Alkuperäinen otto säilyy, joten voit säätää loputtomasti.</p>
-<p><b>Kuulokkeet:</b> livekuuntelu kaiuttimesta kiertää mikrofoniin ja ulvoo. Langalliset kuulokkeet ovat parhaat, Bluetooth lisää viivettä.</p>
-<p><b>Riitasointu:</b> saatanallinen sävy syntyy, kun oma äänesi soi yhtä aikaa tritonuksen (6 sävelaskelta) ja pienen sekunnin (1 sävelaskel) päässä itsestään. Tritonusta kutsuttiin keskiajalla paholaisen intervalliksi. Kokeile ääniä 1 ja 3 välillä ±6 ja ääntä 4 välillä ±1.</p>
-<p><b>Syvemmäksi:</b> laske ääni 1 arvoon −12 ja vähennä omaa ääntä. Särö ja sirinä tuovat rätisevää, epäinhimillistä pintaa, kaiku tekee kirkon tai luolan.</p>
-<p><b>Muut tehosteet:</b> Puhelin ja Megafoni rajaavat äänen kapealle taajuuskaistalle ja säröttävät sitä. Robotti syntyy lyhyestä takaisinkytketystä viiveestä, Lo-fi bittimurskaimesta. Jokainen esiasetus on vain lähtökohta: säädä liukusäätimillä ja tallenna omaksi.</p>
-<p><b>Puhelimessa:</b> avaa linkki Chromessa (ei Claude-sovelluksessa), jotta mikrofoni toimii. Lisää se aloitusnäytölle Chromen valikosta.</p>
+<div class="tr">
+ <button id="live" class="main">Live</button>
+ <button id="rec">Nauhoita</button>
+ <label class="file">Tiedosto<input id="file" type="file" accept="audio/*,video/*"></label>
+ <button id="play" disabled>Toista</button>
+ <button id="mp3" disabled>MP3</button>
+ <button id="wav" disabled hidden>WAV</button>
+ <label class="chk"><input id="mon" type="checkbox" checked> Kuulokkeet</label>
 </div>
-</main>
+
+<div>
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <div class="rack" id="rack"></div>
+</div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js" defer></script>
 <script>
 {
 const $=i=>document.getElementById(i);
+const KEYS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'],SCALES=['Kaikki','Duuri','Molli'];
 const GROUPS=[
- ['Äänet ja harmoniat',[
+ ['Äänet',[
   ['dry','Oma ääni','%',0,1,.01,.8],
-  ['pitch','Ääni 1: sävel','st',-24,12,1,-6],
-  ['l1','Ääni 1: voimakkuus','%',0,1,.01,.7],
-  ['sub','Ääni 2: sävel','st',-24,12,1,-12],
-  ['subLvl','Ääni 2: voimakkuus','%',0,1,.01,.6],
-  ['v3','Ääni 3: sävel','st',-24,12,1,6],
-  ['l3','Ääni 3: voimakkuus','%',0,1,.01,.35],
-  ['v4','Ääni 4: sävel','st',-24,12,1,1],
-  ['l4','Ääni 4: voimakkuus','%',0,1,.01,.3]]],
+  ['pitch','Ääni 1','st',-24,12,1,-6],['l1','Taso 1','%',0,1,.01,.7],
+  ['sub','Ääni 2','st',-24,12,1,-12],['subLvl','Taso 2','%',0,1,.01,.6],
+  ['v3','Ääni 3','st',-24,12,1,6],['l3','Taso 3','%',0,1,.01,.35],
+  ['v4','Ääni 4','st',-24,12,1,1],['l4','Taso 4','%',0,1,.01,.3]]],
  ['Väri',[
-  ['drive','Särö','%',0,1,.01,.1],
-  ['crush','Lo-fi (bittimurska)','%',0,1,.01,0],
-  ['ring','Sirinä','%',0,1,.01,0],
-  ['ringHz','Sirinän taajuus','Hz',15,140,1,40],
-  ['robot','Robotti','%',0,1,.01,0],
-  ['robotHz','Robotin sävel','Hz',50,300,1,120],
-  ['low','Bassonleikkaus','Hz',40,1200,10,90],
-  ['tone','Kirkkaus','Hz',800,12000,50,7000],
-  ['mid','Torvi (keskitaajuus)','dB',0,15,.5,0]]],
+  ['drive','Särö','%',0,1,.01,.1],['crush','Lo-fi','%',0,1,.01,0],
+  ['ring','Sirinä','%',0,1,.01,0],['ringHz','Sirinä Hz','Hz',15,140,1,40],
+  ['robot','Robotti','%',0,1,.01,0],['robotHz','Robotti Hz','Hz',50,300,1,120],
+  ['low','Alaraja','Hz',40,1200,10,90],['tone','Kirkkaus','Hz',800,12000,50,7000],['mid','Torvi','dB',0,15,.5,0]]],
  ['Tila',[
-  ['chorus','Chorus','%',0,1,.01,0],
-  ['echo','Kaiku (viive)','%',0,1,.01,0],
-  ['echoMs','Viiveen pituus','ms',40,900,5,350],
-  ['echoFb','Toistojen määrä','%',0,.85,.01,.35],
-  ['verb','Jälkikaiunta','%',0,1,.01,.45],
-  ['out','Voimakkuus','%',0,1.5,.01,.9]]]];
-const CTL=GROUPS.flatMap(g=>g[1]);
-const B={dry:1,pitch:0,l1:0,sub:0,subLvl:0,v3:0,l3:0,v4:0,l4:0,drive:0,crush:0,ring:0,ringHz:40,robot:0,robotHz:120,low:90,tone:12000,mid:0,chorus:0,echo:0,echoMs:350,echoFb:.35,verb:0};
+  ['chorus','Chorus','%',0,1,.01,0],['echo','Viive','%',0,1,.01,0],
+  ['echoMs','Viive ms','ms',40,900,5,350],['echoFb','Toistot','%',0,.85,.01,.35],
+  ['verb','Kaiku','%',0,1,.01,.45],['out','Volyymi','%',0,1.5,.01,.9]]],
+ ['Viritys',[
+  ['tune','Auto-tune','%',0,1,.01,0],['key','Sävellaji','key',0,11,1,0],['scale','Asteikko','scale',0,2,1,0]]]];
+const CTL=GROUPS.flatMap(g=>g[1]),C={};CTL.forEach(c=>C[c[0]]=c);
+const B={dry:1,pitch:0,l1:0,sub:0,subLvl:0,v3:0,l3:0,v4:0,l4:0,drive:0,crush:0,ring:0,ringHz:40,robot:0,robotHz:120,low:90,tone:12000,mid:0,chorus:0,echo:0,echoMs:350,echoFb:.35,verb:0,tune:0};
 const P=o=>({...B,...o});
 const PRESETS=[
  ['Demoni',{
@@ -125,7 +149,14 @@ const PRESETS=[
   'Symbiootti':P({dry:.35,pitch:-12,l1:1,sub:-6,subLvl:.5,v3:-18,l3:.35,drive:.3,ring:.1,ringHz:35,tone:4000,verb:.2}),
   'Demoni':P({dry:.1,pitch:-7,l1:1,sub:-12,subLvl:.7,drive:.45,tone:3500,verb:.2}),
   'Peto':P({dry:0,pitch:-12,l1:1,sub:-19,subLvl:.85,drive:.7,ring:.15,ringHz:30,tone:2500,verb:.15}),
-  'Riivattu':P({dry:.3,pitch:-5,l1:1,sub:-12,subLvl:.5,drive:.35,ring:.6,ringHz:55,tone:5000,verb:.35})}],
+  'Riivattu':P({dry:.3,pitch:-5,l1:1,sub:-12,subLvl:.5,drive:.35,ring:.6,ringHz:55,tone:5000,verb:.35}),
+  'Kummitus':P({dry:.25,pitch:12,l1:.25,v4:0,l4:.5,low:300,chorus:.8,echo:.3,echoMs:500,echoFb:.55,verb:.85})}],
+ ['Auto-tune',{
+  'Kova auto-tune':P({tune:1,verb:.15}),
+  'Trap-autotune':P({tune:.9,v4:0,l4:.4,chorus:.25,echo:.25,echoMs:330,echoFb:.35,verb:.3}),
+  'Luonnollinen viritys':P({tune:.45,verb:.15}),
+  'Auto-tune + oktaavi':P({tune:1,pitch:-12,l1:.5,verb:.25}),
+  'Demoni-autotune':P({tune:1,dry:.8,pitch:-6,l1:.6,sub:-12,subLvl:.5,v3:6,l3:.3,drive:.15,tone:7000,verb:.4})}],
  ['Sävelkorkeus',{
   'Syvä':P({dry:0,pitch:-5,l1:1}),
   'Tosi syvä':P({dry:0,pitch:-12,l1:1}),
@@ -151,31 +182,56 @@ const PRESETS=[
   'Luola':P({low:120,tone:6000,echo:.3,echoMs:450,echoFb:.4,verb:.8})}]];
 
 const S={};CTL.forEach(c=>S[c[0]]=c[6]);
-try{const o=JSON.parse(localStorage.getItem('demoni-s2')||'{}');for(const k in o)if(k in S)S[k]=o[k]}catch(e){}
-let OWN={};try{OWN=JSON.parse(localStorage.getItem('demoni-omat')||'{}')}catch(e){}
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+{const o=LS.get('demoni-s2',{});for(const k in o)if(k in S)S[k]=o[k]}
+let OWN=LS.get('demoni-omat',{}),cur=LS.get('demoni-p','0|Saatanallinen');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const status=t=>$('status').textContent=t;
 
-const fmt=(c,v)=>c[2]==='%'?Math.round(v*100)+' %':c[2]==='st'?(v>0?'+':'')+v+' sävelaskelta':c[2]==='dB'?'+'+v+' dB':Math.round(v)+' '+c[2];
-$('ctls').innerHTML=GROUPS.map(g=>`<h3>${g[0]}</h3><div class="grid">`+g[1].map(c=>`<div class="ctl"><label for="c-${c[0]}">${c[1]}<output id="o-${c[0]}"></output></label><input type="range" id="c-${c[0]}" min="${c[3]}" max="${c[4]}" step="${c[5]}" value="${S[c[0]]}"></div>`).join('')+'</div>').join('');
-function drawPresets(){
- $('presets').innerHTML=PRESETS.map((g,gi)=>`<h3>${g[0]}</h3><div class="row">`+Object.keys(g[1]).map(n=>`<button data-g="${gi}" data-p="${esc(n)}">${esc(n)}</button>`).join('')+'</div>').join('')
-  +(Object.keys(OWN).length?'<h3>Omat</h3><div class="row">'+Object.keys(OWN).map(n=>`<span class="own"><button data-g="own" data-p="${esc(n)}">${esc(n)}</button><button data-del="${esc(n)}" aria-label="Poista ${esc(n)}">×</button></span>`).join('')+'</div>':'');
+/* ---------- preset menu ---------- */
+function drawMenu(){
+ $('preset').innerHTML='<option value="">Muokattu asetus</option>'+PRESETS.map((g,gi)=>`<optgroup label="${g[0]}">`+Object.keys(g[1]).map(n=>`<option value="${gi}|${esc(n)}">${esc(n)}</option>`).join('')+'</optgroup>').join('')
+  +(Object.keys(OWN).length?'<optgroup label="Omat">'+Object.keys(OWN).map(n=>`<option value="own|${esc(n)}">${esc(n)}</option>`).join('')+'</optgroup>':'');
+ $('preset').value=cur;if($('preset').value!==cur)$('preset').value='';
 }
-drawPresets();
-
-const graphs=new Set();
-function showVals(){CTL.forEach(c=>{$('c-'+c[0]).value=S[c[0]];$('o-'+c[0]).textContent=fmt(c,S[c[0]])})}
-function apply(){showVals();graphs.forEach(g=>g.set(S));try{localStorage.setItem('demoni-s2',JSON.stringify(S))}catch(e){}}
-const unsel=()=>document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('sel'));
-CTL.forEach(c=>$('c-'+c[0]).addEventListener('input',e=>{S[c[0]]=+e.target.value;unsel();apply()}));
-$('presets').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.del){delete OWN[b.dataset.del];try{localStorage.setItem('demoni-omat',JSON.stringify(OWN))}catch(_){}drawPresets();return}
- const p=b.dataset.g==='own'?OWN[b.dataset.p]:PRESETS[+b.dataset.g][1][b.dataset.p];if(!p)return;
- for(const k in p)if(k in S)S[k]=p[k];unsel();b.classList.add('sel');apply();
-});
+function getP(v){const i=v.indexOf('|'),g=v.slice(0,i),n=v.slice(i+1);return g==='own'?OWN[n]:PRESETS[+g]?.[1][n]}
+function choose(v){const p=getP(v);if(!p)return;for(const k in p)if(k in S)S[k]=p[k];cur=v;LS.set('demoni-p',cur);$('preset').value=v;apply();status('Esiasetus: '+v.slice(v.indexOf('|')+1))}
+$('preset').onchange=e=>choose(e.target.value);
+function step(d){const o=[...$('preset').options].filter(o=>o.value);let i=o.findIndex(x=>x.value===cur);i=(i+d+o.length)%o.length;choose(o[i].value)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('psave').onclick=()=>{const n=$('pname').value.trim();if(!n){$('pname').focus();return}
- const o={...S};delete o.out;OWN[n]=o;try{localStorage.setItem('demoni-omat',JSON.stringify(OWN))}catch(_){}$('pname').value='';drawPresets();status('Tallennettu omaksi asetukseksi: '+n)};
+ const o={...S};delete o.out;OWN[n]=o;LS.set('demoni-omat',OWN);cur='own|'+n;LS.set('demoni-p',cur);$('pname').value='';drawMenu();$('own').open=false;status('Tallennettu omaksi: '+n)};
+$('pdel').onclick=()=>{if(!cur.startsWith('own|'))return status('Valitse ensin oma asetus valikosta.');const n=cur.slice(4);delete OWN[n];LS.set('demoni-omat',OWN);cur='';LS.set('demoni-p',cur);drawMenu();status('Poistettu: '+n)};
+document.addEventListener('click',e=>document.querySelectorAll('details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
+drawMenu();
+
+/* ---------- knobs ---------- */
+const fmt=(c,v)=>({'%':Math.round(v*100)+'%',st:(v>0?'+':'')+v,dB:'+'+v+' dB',key:KEYS[v],scale:SCALES[v]})[c[2]]??Math.round(v)+' '+c[2];
+const R=24,pt=a=>{const r=a*Math.PI/180;return(32+R*Math.sin(r)).toFixed(2)+' '+(32-R*Math.cos(r)).toFixed(2)};
+const arc=(a,b)=>Math.abs(b-a)<.5?'':`M${pt(a)}A${R} ${R} 0 ${b-a>180?1:0} 1 ${pt(b)}`;
+$('tabs').innerHTML=GROUPS.map((g,i)=>`<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i===0}">${g[0]}</button>`).join('');
+$('rack').innerHTML=GROUPS.map((g,i)=>`<div class="panel${i===0?' act':''}" id="p${i}" role="tabpanel"><h2>${g[0]}</h2><div class="kn">`+g[1].map(c=>
+ `<div class="knob" id="k-${c[0]}" role="slider" tabindex="0" aria-label="${c[1]}" aria-valuemin="${c[3]}" aria-valuemax="${c[4]}"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="trk" d="${arc(-135,135)}"/><circle class="bd" cx="32" cy="32" r="17"/><path class="val"/><line class="ptr" x1="32" y1="32" x2="32" y2="18"/></svg><span class="kl">${c[1]}</span><output></output></div>`).join('')+'</div></div>').join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.id.slice(1);
+ document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('act',p.id==='p'+i))};
+
+function showKnob(k){const c=C[k],v=S[k],el=$('k-'+k),f=(v-c[3])/(c[4]-c[3]),a=-135+270*f,o=c[3]<0&&c[4]>0?-135+270*(-c[3]/(c[4]-c[3])):-135;
+ el.querySelector('.val').setAttribute('d',arc(Math.min(o,a),Math.max(o,a)));el.querySelector('.ptr').setAttribute('transform',`rotate(${a} 32 32)`);
+ const t=fmt(c,v);el.querySelector('output').textContent=t;el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',t)}
+const graphs=new Set();
+function showVals(){CTL.forEach(c=>showKnob(c[0]))}
+function apply(){showVals();graphs.forEach(g=>g.set(S));LS.set('demoni-s2',S)}
+function setK(k,v){const c=C[k];v=Math.min(c[4],Math.max(c[3],Math.round(v/c[5])*c[5]));v=+v.toFixed(3);if(v===S[k])return;S[k]=v;
+ if(cur){cur='';LS.set('demoni-p',cur);$('preset').value=''}showKnob(k);graphs.forEach(g=>g.set(S));LS.set('demoni-s2',S)}
+document.querySelectorAll('.knob').forEach(el=>{
+ const k=el.id.slice(2),c=C[k],span=c[4]-c[3];let y0=0,v0=0;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);y0=e.clientY;v0=S[k];el.focus({preventScroll:true});e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(!el.hasPointerCapture(e.pointerId))return;setK(k,v0+(y0-e.clientY)/(e.shiftKey?600:150)*span)});
+ el.addEventListener('wheel',e=>{e.preventDefault();setK(k,S[k]+Math.sign(-e.deltaY)*Math.max(c[5],span/50))},{passive:false});
+ el.addEventListener('dblclick',()=>setK(k,c[6]));
+ el.addEventListener('keydown',e=>{const m={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key];
+  if(m){e.preventDefault();setK(k,S[k]+m*c[5])}else if(e.key==='Home'){e.preventDefault();setK(k,c[3])}else if(e.key==='End'){e.preventDefault();setK(k,c[4])}});
+});
 showVals();
 
 /* ---------- audio building blocks ---------- */
@@ -208,12 +264,38 @@ function shifter(ctx){
 function curve(drive){const k=1+drive*40,n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(k*x)/Math.tanh(k)}return c}
 
 function crushCurve(c){const bits=Math.max(2,Math.round(12-c*9)),q=Math.pow(2,bits-1),n=4096,a=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;a[i]=Math.round(x*q)/q}return a}
+// Auto-tune: pitch detection (autocorrelation) drives a delay-line shifter with a small base delay and signed depth.
+const SC=[null,[0,2,4,5,7,9,11],[0,2,3,5,7,8,10]];
+function snap(m,key,scale){const r=Math.round(m);if(!SC[scale])return r;let best=r,bd=99;for(let n=r-2;n<=r+2;n++){if(SC[scale].includes(((n-key)%12+12)%12)&&Math.abs(n-m)<bd){bd=Math.abs(n-m);best=n}}return best}
+function detect(x,sr){
+ const n=x.length;let e=0;for(let i=0;i<n;i++)e+=x[i]*x[i];if(Math.sqrt(e/n)<.012)return 0;
+ const lo=Math.floor(sr/1000),hi=Math.min(Math.floor(sr/70),n>>1),c=new Float32Array(hi+2);
+ for(let l=lo;l<=hi+1;l++){let s=0;for(let i=0;i<n-hi-1;i++)s+=x[i]*x[i+l];c[l]=s}
+ let z=lo;while(z<hi&&c[z]>0)z++;let m=0;for(let l=z;l<=hi;l++)m=Math.max(m,c[l]);
+ let e0=0;for(let i=0;i<n-hi-1;i++)e0+=x[i]*x[i];if(m<e0*.45)return 0;
+ for(let l=z;l<=hi;l++)if(c[l]>.86*m&&c[l]>=c[l-1]&&c[l]>=c[l+1]){const a=c[l-1],b=c[l],d=c[l+1],p=(a-d)/(2*(a-2*b+d)||1);return sr/(l+(isFinite(p)?p:0))}
+ return 0;
+}
+function tuner(ctx,inp){
+ const B=bufs(ctx),T=B.T,F=T/2,base=.012,t=ctx.currentTime+.02,out=ctx.createGain(),byp=ctx.createGain(),wet=ctx.createGain(),srcs=[],deps=[];
+ inp.connect(byp);byp.connect(out);wet.connect(out);
+ for(let k=0;k<2;k++){const st=t+k*(T-F),dl=ctx.createDelay(.1),mix=ctx.createGain(),dep=ctx.createGain();dl.delayTime.value=base;dep.gain.value=0;mix.gain.value=0;
+  const r=ctx.createBufferSource(),f=ctx.createBufferSource();r.buffer=B.down;f.buffer=B.fade;r.loop=f.loop=true;r.connect(dep);dep.connect(dl.delayTime);f.connect(mix.gain);
+  inp.connect(dl);dl.connect(mix);mix.connect(wet);r.start(st);f.start(st);srcs.push(r,f);deps.push(dep)}
+ const sp=ctx.createScriptProcessor(2048,1,1),z=ctx.createGain();z.gain.value=0;inp.connect(sp);sp.connect(z);z.connect(out);
+ let s=S,lastC=0;
+ sp.onaudioprocess=e=>{if(s.tune<=0)return;const f=detect(e.inputBuffer.getChannelData(0),ctx.sampleRate);
+  let c=lastC*.5;if(f){const m=69+12*Math.log2(f/440);c=snap(m,s.key,s.scale)-m}lastC=c;
+  const D=Math.max(-.0115,Math.min(.0115,(1-Math.pow(2,c/12))*T)),tau=.002+(1-s.tune)*.12,when=Math.max(e.playbackTime||0,ctx.currentTime);
+  deps.forEach(d=>d.gain.setTargetAtTime(D,when,tau))};
+ return{out,set(v){s=v;const on=v.tune>0;byp.gain.value=on?0:1;wet.gain.value=on?1:0},stop(){srcs.forEach(x=>{try{x.stop()}catch(e){}});sp.onaudioprocess=null;sp.disconnect()}};
+}
 function build(ctx,source){
  const G=()=>ctx.createGain(),hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
- source.connect(hp);
- const gd=G(),sum=G();hp.connect(gd);gd.connect(sum);
+ source.connect(hp);const at=tuner(ctx,hp);
+ const gd=G(),sum=G();at.out.connect(gd);gd.connect(sum);
  const V=[['pitch','l1',-.35],['sub','subLvl',.35],['v3','l3',-.7],['v4','l4',.7]].map(([p,l,pan])=>{
-  const sh=shifter(ctx),g=G(),pn=ctx.createStereoPanner();pn.pan.value=pan;hp.connect(sh.input);sh.output.connect(g);g.connect(pn);pn.connect(sum);return{p,l,sh,g}});
+  const sh=shifter(ctx),g=G(),pn=ctx.createStereoPanner();pn.pan.value=pan;at.out.connect(sh.input);sh.output.connect(g);g.connect(pn);pn.connect(sum);return{p,l,sh,g}});
  const ws=ctx.createWaveShaper();ws.oversample='4x';const post=G();post.gain.value=.7;sum.connect(ws);ws.connect(post);
  const ringN=G();ringN.gain.value=0;const osc=ctx.createOscillator();osc.start();osc.connect(ringN.gain);
  const ringW=G(),ringD=G(),ringOut=G();
@@ -239,7 +321,7 @@ function build(ctx,source){
  ecOut.connect(vd);ecOut.connect(conv);conv.connect(vw);vd.connect(comp);vw.connect(comp);
  const out=G();comp.connect(out);
  let lastDrive=-1,lastCrush=-1;
- const g={out,set(s){V.forEach(v=>{v.sh.set(s[v.p]+(v.p==='v4'?.12:0));v.g.gain.value=s[v.l]});gd.gain.value=s.dry;
+ const g={out,set(s){at.set(s);V.forEach(v=>{v.sh.set(s[v.p]+(v.p==='v4'?.12:0));v.g.gain.value=s[v.l]});gd.gain.value=s.dry;
    hp.frequency.value=s.low;
    if(s.drive!==lastDrive){ws.curve=s.drive>0?curve(s.drive):null;post.gain.value=s.drive>0?.7:1;lastDrive=s.drive}
    osc.frequency.value=s.ringHz;ringW.gain.value=s.ring*1.6;ringD.gain.value=1-s.ring;
@@ -248,20 +330,19 @@ function build(ctx,source){
    tone.frequency.value=s.tone;mid.gain.value=s.mid;
    chW.gain.value=s.chorus*.7;ecD.delayTime.value=s.echoMs/1000;ecF.gain.value=s.echoFb;ecW.gain.value=s.echo;
    vw.gain.value=s.verb*.9;vd.gain.value=1-s.verb*.4;out.gain.value=s.out},
-  stop(){V.forEach(v=>v.sh.stop());[osc,...lfos].forEach(o=>{try{o.stop()}catch(e){}});try{source.disconnect()}catch(e){};out.disconnect();graphs.delete(g)}};
+  stop(){at.stop();V.forEach(v=>v.sh.stop());[osc,...lfos].forEach(o=>{try{o.stop()}catch(e){}});try{source.disconnect()}catch(e){};out.disconnect();graphs.delete(g)}};
  g.set(S);return g;
 }
 
 /* ---------- app state ---------- */
 let ac=null,an=null,stream=null,live=null,liveMon=null,rec=null,take=null,player=null,recT0=0,recTimer=0;
-const status=t=>$('status').textContent=t;
 function ctx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});an=ac.createAnalyser();an.fftSize=2048;draw()}if(ac.state==='suspended')ac.resume();return ac}
 async function mic(){
  if(stream)return stream;
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});return stream}
  catch(e){status(e.name==='NotFoundError'?'Mikrofonia ei löytynyt.':'Mikrofoni ei ole käytettävissä tässä näkymässä. Avaa sivu selaimessa (Chrome) ja salli mikrofoni. Tiedoston lataus toimii silti.');throw e}
 }
-function stopLive(){if(live){live.stop();live=null}if(liveMon){liveMon.disconnect();liveMon=null}$('live').classList.remove('on');$('live').textContent='Kuuntele livenä';
+function stopLive(){if(live){live.stop();live=null}if(liveMon){liveMon.disconnect();liveMon=null}$('live').classList.remove('on');$('live').textContent='Live';
  if(stream&&!rec){stream.getTracks().forEach(t=>t.stop());stream=null}}
 async function startLive(){
  const c=ctx();await mic();stopPlay();
@@ -282,7 +363,7 @@ $('rec').onclick=async()=>{
  rec.onstop=async()=>{clearInterval(recTimer);$('rec-dot').style.display='none';$('rec').classList.remove('on');$('rec').textContent='Nauhoita';rec=null;
   const blob=new Blob(chunks,{type:chunks[0]?.type||'audio/webm'});
   try{await setTake(await ac.decodeAudioData(await blob.arrayBuffer()),'Otto')}catch(e){status('Oton purku epäonnistui: '+e.message)}};
- rec.start();recT0=Date.now();$('rec-dot').style.display='flex';$('rec').classList.add('on');$('rec').textContent='Lopeta nauhoitus';
+ rec.start();recT0=Date.now();$('rec-dot').style.display='flex';$('rec').classList.add('on');$('rec').textContent='Lopeta';
  recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recT0)/1000);$('rec-time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250);
  status('Nauhoitetaan puhdasta ääntä. Efekti lisätään vasta toistossa ja tallennuksessa, joten voit vaihtaa asetuksia jälkikäteen.');
 };
@@ -291,7 +372,7 @@ async function setTake(buf,name){take=buf;take.name=name;['play','mp3','wav'].fo
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;status('Puretaan '+f.name+'...');
  try{await setTake(await ctx().decodeAudioData(await f.arrayBuffer()),f.name.replace(/\.[^.]+$/,''))}catch(err){status('Tiedostoa ei voitu lukea. Kokeile WAV-, MP3- tai M4A-tiedostoa.')}e.target.value=''};
 
-function stopPlay(){if(player){try{player.src.stop()}catch(e){}player.g.stop();player=null}$('play').textContent='Toista otto';$('play').classList.remove('on')}
+function stopPlay(){if(player){try{player.src.stop()}catch(e){}player.g.stop();player=null;status('Pysäytetty.')}$('play').textContent='Toista';$('play').classList.remove('on')}
 $('play').onclick=()=>{
  if(player){stopPlay();return}
  const c=ctx();if(live)stopLive();
@@ -348,7 +429,7 @@ function draw(){
 }
 draw();
 }
+
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
